@@ -435,7 +435,7 @@ def make_export_text(schedule):
 
 
 ASSET_DIR = Path(__file__).resolve().parent / "assets"
-FONT_URL = "https://raw.githubusercontent.com/notofonts/noto-cjk/main/Sans/SubsetOTF/TC/NotoSansTC-Regular.otf"
+FONT_URL = "https://raw.githubusercontent.com/notofonts/noto-cjk/main/Sans/SubsetOTF/TC/NotoSansTC-Bold.otf"
 WALLPAPER_SIZE = (1320, 2868)
 
 
@@ -446,7 +446,7 @@ def wallpaper_background():
 @st.cache_data(show_spinner=False)
 def wallpaper_font_bytes():
     # 可隨部署附上開源 Noto 字型；否則首次使用時下載並在記憶體快取。
-    for name in ("NotoSansTC-Regular.otf", "NotoSansTC-Regular.ttf"):
+    for name in ("NotoSansTC-Bold.otf", "NotoSansTC-Bold.ttf"):
         candidate = ASSET_DIR / name
         if candidate.exists():
             return candidate.read_bytes()
@@ -461,7 +461,7 @@ def wallpaper_font_bytes():
         if local_font.exists():
             return local_font.read_bytes()
         raise RuntimeError(
-            "暫時無法取得中文字型，請稍後重試，或將 NotoSansTC-Regular.otf 放入 assets 資料夾。"
+            "暫時無法取得中文字型，請稍後重試，或將 NotoSansTC-Bold.otf 放入 assets 資料夾。"
         ) from exc
 
 
@@ -492,22 +492,28 @@ def make_wallpaper(schedule, start_date, end_date, top_percent, background, font
     right = round(width * 0.94)
     top = round(height * top_percent / 100)
     bottom = round(height * 0.82)
-    orange = "#b9363e"
-    green = "#2f5d3a"
+    gold = "#FFD875"
+    cream = "#FFF8E7"
+    coral = "#FF8B82"
+    shadow = "#123C2B"
 
     def font(size):
         return ImageFont.truetype(BytesIO(font_data), max(1, round(size)))
 
-    title_font = font(47 * scale)
-    small_font = font(23 * scale)
-    draw.text((left, top), "12月任務", font=title_font, fill=orange, anchor="lt")
-    subtitle_y = top + round(62 * scale)
+    title_font = font(54 * scale)
+    small_font = font(26 * scale)
+    draw.text(
+        (left, top), "12月任務", font=title_font, fill=gold, anchor="lt",
+        stroke_width=max(1, round(1.2 * scale)), stroke_fill=shadow,
+    )
+    subtitle_y = top + round(70 * scale)
     draw.text(
         (left, subtitle_y),
         f"2026・耶誕花園  {start_date.month}/{start_date.day}–{end_date.month}/{end_date.day}",
-        font=small_font, fill=green, anchor="lt",
+        font=small_font, fill=cream, anchor="lt",
+        stroke_width=max(1, round(0.7 * scale)), stroke_fill=shadow,
     )
-    body_top = top + round(108 * scale)
+    body_top = top + round(122 * scale)
     available = bottom - body_top
     row_height = min(51 * scale, available / len(selected))
     weekdays = "一二三四五六日"
@@ -518,30 +524,57 @@ def make_wallpaper(schedule, start_date, end_date, top_percent, background, font
         tokens = [compact_action(action) for action in day["actions"]]
         rows.append((label, tokens or ["等待免費蘑菇次數"]))
 
-    # 所有日期共用同一字級，依最長一行及可用高度縮放，絕不截斷文字。
-    size = round(min(31 * scale, row_height * 0.74))
-    while size >= round(18 * scale):
+    # 任務較多的日期自動換行，避免為了塞進一行而把整張桌布縮得過小。
+    size = round(38 * scale)
+    minimum_size = round(23 * scale)
+    wrapped_rows = []
+    while size >= minimum_size:
         body_font = font(size)
         date_width = max(draw.textlength(label, font=body_font) for label, _ in rows)
         task_x = left + date_width + round(22 * scale)
-        if all(task_x + draw.textlength(" / ".join(tokens), font=body_font) <= right
-               for _, tokens in rows):
+        task_width = right - task_x
+        line_height = round(size * 1.22)
+        row_gap = round(size * 0.25)
+        wrapped_rows = []
+        total_height = 0
+        for label, tokens in rows:
+            task_lines = []
+            current_line = ""
+            for token in tokens:
+                candidate = token if not current_line else f"{current_line} / {token}"
+                if current_line and draw.textlength(candidate, font=body_font) > task_width:
+                    task_lines.append(current_line)
+                    current_line = token
+                else:
+                    current_line = candidate
+            task_lines.append(current_line)
+            wrapped_rows.append((label, task_lines))
+            total_height += max(1, len(task_lines)) * line_height + row_gap
+        if total_height <= available:
             break
         size -= 1
     else:
         raise ValueError("文字太多，請縮短日期範圍或將文字位置往上移。")
-    for index, (label, tokens) in enumerate(rows):
-        y = round(body_top + index * row_height)
-        draw.text((left, y), label, font=body_font, fill=orange, anchor="lt")
-        x = task_x
-        for token_index, token in enumerate(tokens):
-            if token_index:
-                separator = " / "
-                draw.text((x, y), separator, font=body_font, fill=green, anchor="lt")
-                x += draw.textlength(separator, font=body_font)
-            draw.text((x, y), token, font=body_font,
-                      fill=orange if re.fullmatch(r"\d+菇", token) else green, anchor="lt")
-            x += draw.textlength(token, font=body_font)
+    stroke_width = max(1, round(0.65 * scale))
+    y = body_top
+    for label, task_lines in wrapped_rows:
+        draw.text(
+            (left, y), label, font=body_font, fill=gold, anchor="lt",
+            stroke_width=stroke_width, stroke_fill=shadow,
+        )
+        for line_index, task_line in enumerate(task_lines):
+            line_y = y + line_index * line_height
+            x = task_x
+            parts = re.split(r"( / )", task_line)
+            for part in parts:
+                is_mushroom = bool(re.fullmatch(r"\d+菇", part))
+                fill = coral if is_mushroom else cream
+                draw.text(
+                    (x, line_y), part, font=body_font, fill=fill, anchor="lt",
+                    stroke_width=stroke_width, stroke_fill=shadow,
+                )
+                x += draw.textlength(part, font=body_font)
+        y += max(1, len(task_lines)) * line_height + row_gap
     output = BytesIO()
     image.save(output, format="PNG")
     return output.getvalue()
