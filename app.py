@@ -1,4 +1,4 @@
-# 2026-11-02：完整替換版（桌布在頁尾，長按圖片儲存）
+# 2026-12-01：十二月耶誕版（桌布在頁尾，長按圖片儲存）
 import streamlit as st
 import re
 from io import BytesIO
@@ -23,23 +23,23 @@ st.markdown(
     """
     <style>
     :root {
-        --cream: #fffaf0;
-        --caramel: #c97c36;
-        --caramel-dark: #a85f28;
-        --sage: #617b58;
-        --sage-dark: #344631;
-        --sage-light: #edf2e5;
-        --ink: #384332;
-        --muted: #777767;
-        --line: #dedfc9;
-        --leaf: #647f56;
+        --cream: #fffaf2;
+        --caramel: #b9363e;
+        --caramel-dark: #8f2530;
+        --sage: #356b48;
+        --sage-dark: #214632;
+        --sage-light: #e9f1e7;
+        --ink: #2e4435;
+        --muted: #74796f;
+        --line: #d9e1d2;
+        --leaf: #356b48;
     }
 
     .stApp {
         background:
-            radial-gradient(circle at 94% 3%, #edbb78 0, #edbb78 6.3rem, transparent 6.4rem),
-            radial-gradient(circle at 3% 11%, #e4ebd7 0, #e4ebd7 8.5rem, transparent 8.6rem),
-            linear-gradient(180deg, #fffaf0 0%, #fffdf8 100%);
+            radial-gradient(circle at 94% 3%, #c83d49 0, #c83d49 6.3rem, transparent 6.4rem),
+            radial-gradient(circle at 3% 11%, #dfe9dc 0, #dfe9dc 8.5rem, transparent 8.6rem),
+            linear-gradient(180deg, #fffaf2 0%, #fffdf8 100%);
         color: var(--ink);
     }
 
@@ -64,7 +64,7 @@ st.markdown(
     }
 
     .subtitle {
-        color: #68745c;
+        color: #667468;
         font-size: 1rem;
         font-weight: 500;
         line-height: 1.5;
@@ -81,7 +81,7 @@ st.markdown(
         background: rgba(255, 255, 255, 0.92);
         border: 1px solid var(--line);
         border-radius: 22px;
-        box-shadow: 0 8px 24px rgba(91, 107, 68, 0.08);
+        box-shadow: 0 8px 24px rgba(47, 93, 58, 0.09);
     }
 
     div[data-testid="stSegmentedControl"] button {
@@ -101,16 +101,16 @@ st.markdown(
         min-height: 3.45rem;
         border: 0;
         border-radius: 16px;
-        background: linear-gradient(135deg, #edbb78, #c97c36);
-        color: #344631;
+        background: linear-gradient(135deg, #c8464e, #9d2733);
+        color: #ffffff;
         font-size: 1.08rem;
         font-weight: 850;
-        box-shadow: 0 8px 18px rgba(201, 124, 54, 0.20);
+        box-shadow: 0 8px 18px rgba(157, 39, 51, 0.20);
     }
 
     div[data-testid="stButton"] button:hover {
-        background: linear-gradient(135deg, #f0c88e, #bb7133);
-        color: #384332;
+        background: linear-gradient(135deg, #c8464e, #9d2733);
+        color: #ffffff;
         border: 0;
     }
 
@@ -142,20 +142,20 @@ st.markdown(
     .result-banner {
         border-radius: 18px;
         padding: 1rem 1.05rem;
-        background: linear-gradient(135deg, #ffe3b5, #ffc66f);
-        border: 1px solid #f2ad4b;
+        background: linear-gradient(135deg, #edf5e8, #dbead6);
+        border: 1px solid #afc9a9;
         margin-bottom: 0.7rem;
     }
 
     .result-banner-title {
-        color: #59301b;
+        color: #2e5f40;
         font-size: 1.2rem;
         font-weight: 900;
         margin-bottom: 0.2rem;
     }
 
     .result-banner-note {
-        color: #755138;
+        color: #5b6f5e;
         font-size: 0.86rem;
     }
 
@@ -184,7 +184,7 @@ st.markdown(
     }
 
     .task-mushroom {
-        color: #b55b18;
+        color: #b3323d;
         font-weight: 750;
     }
 
@@ -239,29 +239,29 @@ missions = {
         1: [("走2000步", 0)],
         2: [("種1000朵花", 0), ("摧毀2棵蘑菇", 2)],
         3: [("培育3隻皮克敏", 0), ("摧毀3棵蘑菇", 3)],
-        4: [("種500朵天竺葵", 0), ("摧毀4棵蘑菇", 4)],
+        4: [("種500朵酢漿草", 0), ("摧毀4棵蘑菇", 4)],
     },
     3: {
         1: [("走2000步", 0), ("完成2個探險", 0)],
-        2: [("種1500朵白色鼠尾草", 0), ("摧毀3棵蘑菇", 3)],
-        3: [("種1500朵紅色鼠尾草", 0), ("摧毀4棵蘑菇", 4)],
+        2: [("種1500朵白色櫻草花", 0), ("摧毀3棵蘑菇", 3)],
+        3: [("種1500朵紅色櫻草花", 0), ("摧毀4棵蘑菇", 4)],
         4: [
-            ("種1500朵黃色鼠尾草", 0),
-            ("種2000朵紅色天竺葵", 0),
+            ("種1500朵黃色櫻草花", 0),
+            ("種2000朵紅色酢漿草", 0),
             ("摧毀5棵蘑菇", 5),
         ],
     },
     4: {
         1: [("完成3個探險", 0), ("摧毀3棵蘑菇", 3)],
-        2: [("種2000朵白色天竺葵", 0), ("摧毀4棵蘑菇", 4)],
+        2: [("種2000朵白色酢漿草", 0), ("摧毀4棵蘑菇", 4)],
         3: [
-            ("種2000朵黃色天竺葵", 0),
-            ("種1000朵藍色鼠尾草", 0),
+            ("種2000朵黃色酢漿草", 0),
+            ("種1000朵藍色櫻草花", 0),
             ("摧毀4棵蘑菇", 4),
         ],
         4: [
-            ("種2000朵藍色天竺葵", 0),
-            ("種2500朵鼠尾草", 0),
+            ("種2000朵藍色酢漿草", 0),
+            ("種2500朵櫻草花", 0),
             ("摧毀5棵蘑菇", 5),
         ],
     },
@@ -404,16 +404,16 @@ def compact_action(action):
         count, flower = match.groups()
         flower_names = {
             "花": "花",
-            "天竺葵": "葵",
-            "白色天竺葵": "白葵",
-            "紅色天竺葵": "紅葵",
-            "黃色天竺葵": "黃葵",
-            "藍色天竺葵": "藍葵",
-            "鼠尾草": "鼠",
-            "白色鼠尾草": "白鼠",
-            "紅色鼠尾草": "紅鼠",
-            "黃色鼠尾草": "黃鼠",
-            "藍色鼠尾草": "藍鼠",
+            "酢漿草": "酢",
+            "白色酢漿草": "白酢",
+            "紅色酢漿草": "紅酢",
+            "黃色酢漿草": "黃酢",
+            "藍色酢漿草": "藍酢",
+            "櫻草花": "櫻",
+            "白色櫻草花": "白櫻",
+            "紅色櫻草花": "紅櫻",
+            "黃色櫻草花": "黃櫻",
+            "藍色櫻草花": "藍櫻",
         }
         return f"{count}{flower_names.get(flower, flower)}"
 
@@ -440,7 +440,7 @@ FONT_URL = "https://raw.githubusercontent.com/notofonts/noto-cjk/main/Sans/Subse
 
 @st.cache_data(show_spinner=False)
 def wallpaper_background():
-    return (ASSET_DIR / "november_garden.png").read_bytes()
+    return (ASSET_DIR / "december_christmas.png").read_bytes()
 
 
 @st.cache_data(show_spinner=False)
@@ -485,19 +485,19 @@ def make_wallpaper(schedule, start_date, end_date, top_percent, background, font
     right = round(width * 0.94)
     top = round(height * top_percent / 100)
     bottom = round(height * 0.82)
-    orange = "#c56a24"
-    green = "#3e5844"
+    orange = "#b9363e"
+    green = "#2f5d3a"
 
     def font(size):
         return ImageFont.truetype(BytesIO(font_data), max(1, round(size)))
 
     title_font = font(47 * scale)
     small_font = font(23 * scale)
-    draw.text((left, top), "11月任務", font=title_font, fill=orange, anchor="lt")
+    draw.text((left, top), "12月任務", font=title_font, fill=orange, anchor="lt")
     subtitle_y = top + round(62 * scale)
     draw.text(
         (left, subtitle_y),
-        f"2026・深秋花園  {start_date.month}/{start_date.day}–{end_date.month}/{end_date.day}",
+        f"2026・耶誕花園  {start_date.month}/{start_date.day}–{end_date.month}/{end_date.day}",
         font=small_font, fill=green, anchor="lt",
     )
     body_top = top + round(108 * scale)
@@ -540,8 +540,8 @@ def make_wallpaper(schedule, start_date, end_date, top_percent, background, font
     return output.getvalue()
 
 
-st.title("🌿 皮皮精算師 🌼")
-st.caption("2026 年 11 月・深秋花園｜鼠尾草 × 天竺葵")
+st.title("🎄 皮皮精算師 🎁")
+st.caption("2026 年 12 月・耶誕花園｜櫻草花 × 酢漿草")
 st.markdown(
     '<div class="subtitle">我們並不是以遊戲的心情玩皮克敏的</div>',
     unsafe_allow_html=True,
@@ -552,9 +552,9 @@ st.markdown(
 )
 
 with st.container(border=True):
-    st.markdown('<div class="section-label">🍂 十一月花園記事</div>', unsafe_allow_html=True)
-    st.markdown("**11/14、11/15｜社群日**")
-    st.markdown("**11/27、11/30｜巨菇加碼**")
+    st.markdown('<div class="section-label">🎄 十二月耶誕記事</div>', unsafe_allow_html=True)
+    st.markdown("**12/12、12/13｜社群日**")
+    st.markdown("**12/5–6、12/12–13、12/19–20、12/26–27、12/30–31｜巨大奇異蘑菇**")
     st.caption("活動日期僅供提醒；排程維持每天 3 次免費蘑菇，一般任務預設當天完成。")
 
 st.write("")
@@ -564,9 +564,9 @@ with st.container(border=True):
 
     selected_date = st.date_input(
         "查詢日期",
-        value=min(max(today, date(2026, 11, 1)), date(2026, 11, 30)),
-        min_value=date(2026, 11, 1),
-        max_value=date(2026, 11, 30),
+        value=min(max(today, date(2026, 12, 1)), date(2026, 12, 31)),
+        min_value=date(2026, 12, 1),
+        max_value=date(2026, 12, 31),
         format="YYYY/MM/DD",
     )
 
@@ -693,10 +693,10 @@ if saved_result is not None and saved_result[0] == query_signature:
         weekday_names = ["週一", "週二", "週三", "週四", "週五", "週六", "週日"]
 
         for day in schedule:
-            if day["date"].day in (14, 15):
+            if day["date"].day in (12, 13):
                 st.caption("🌼 社群日")
-            if day["date"].day in (27, 30):
-                st.caption("🍄 巨菇加碼")
+            if day["date"].day in (5, 6, 12, 13, 19, 20, 26, 27, 30, 31):
+                st.caption("🍄 巨大奇異蘑菇")
             weekday = weekday_names[day["date"].weekday()]
             date_text = f"{day['date'].month}/{day['date'].day}（{weekday}）"
 
@@ -732,12 +732,12 @@ if saved_result is not None and saved_result[0] == query_signature:
 
 
 st.markdown("---")
-st.markdown("### 🖼️ 十一月桌布")
+st.markdown("### 🖼️ 十二月桌布")
 st.caption("直接長按圖片存到手機相簿，不需要下載檔案，也不需要截圖。")
-with st.expander("🖼️ 十一月純底圖（點開後長按儲存）", expanded=False):
+with st.expander("🖼️ 十二月純底圖（點開後長按儲存）", expanded=False):
     try:
         background_png = wallpaper_background()
-        st.image(background_png, caption="深秋花園・純底圖", width=260)
+        st.image(background_png, caption="耶誕花園・純底圖", width=260)
         st.caption("長按上方圖片，選擇「儲存影像」或「加入照片」，即可存到相簿。")
     except OSError:
         st.error("找不到桌布底圖，請確認 assets 資料夾已與 app.py 一起上傳。")
