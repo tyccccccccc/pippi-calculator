@@ -4,7 +4,7 @@ import re
 from io import BytesIO
 from pathlib import Path
 from urllib.request import urlopen
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFont, ImageOps
 from datetime import date, datetime, timedelta, timezone
 
 
@@ -436,6 +436,7 @@ def make_export_text(schedule):
 
 ASSET_DIR = Path(__file__).resolve().parent / "assets"
 FONT_URL = "https://raw.githubusercontent.com/notofonts/noto-cjk/main/Sans/SubsetOTF/TC/NotoSansTC-Regular.otf"
+WALLPAPER_SIZE = (1320, 2868)
 
 
 @st.cache_data(show_spinner=False)
@@ -477,7 +478,14 @@ def make_wallpaper(schedule, start_date, end_date, top_percent, background, font
     if not 40 <= top_percent <= 48:
         raise ValueError("文字位置需介於 40% 到 48%。")
 
-    image = Image.open(BytesIO(background)).convert("RGB")
+    # 先建立最終尺寸的畫布，再在上面排字；避免完成後放大造成文字模糊。
+    source = Image.open(BytesIO(background)).convert("RGB")
+    image = ImageOps.fit(
+        source,
+        WALLPAPER_SIZE,
+        method=Image.Resampling.LANCZOS,
+        centering=(0.5, 0.5),
+    )
     draw = ImageDraw.Draw(image)
     width, height = image.size
     scale = width / 853
