@@ -439,7 +439,6 @@ FONT_URL = "https://raw.githubusercontent.com/notofonts/noto-cjk/main/Sans/Subse
 WALLPAPER_SIZE = (1320, 2868)
 
 
-@st.cache_data(show_spinner=False)
 def wallpaper_background():
     return (ASSET_DIR / "december_christmas.png").read_bytes()
 
